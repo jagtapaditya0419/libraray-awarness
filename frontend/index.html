@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VidyaSetu — Govt School Awareness &amp; Connected E-Library Portal</title>
+  <link rel="stylesheet" href="/css/styles.css?v=20261226" />
+  <!-- Lightweight client-side QR generator & html5-qrcode scanner (camera + local PNG file) -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" defer></script>
+</head>
+<body>
+  <!-- ===================================================================== -->
+  <!-- LANDING VIDEO + SEMI-TRANSPARENT SCROLL + ROLE/PURPOSE AUTH GATE      -->
+  <!-- ===================================================================== -->
+  <div id="landingGate" class="landing-gate">
+    <video
+      id="landingVideoBg"
+      class="landing-video-bg"
+      src="/assets/landing_video.mp4"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="auto"
+    ></video>
+    <div id="landingScrollBackdrop" class="landing-scroll-backdrop"></div>
+
+    <!-- Fullscreen First-View Intro (Separate Landing Page) -->
+    <section id="landingHeroSection" class="landing-hero">
+      <div class="landing-glass-card">
+        <canvas id="landingLogoCanvas" class="landing-logo-canvas" width="112" height="112" aria-label="VidyaSetu Logo"></canvas>
+        <span class="landing-eyebrow">Government School Awareness Portal &amp; Connected E-Library</span>
+        <h1>Government School Awareness Portal</h1>
+        <p>Powered by VidyaSetu &mdash; Read &bull; Borrow &bull; Learn &bull; Grow. Connecting students to scholarships, main library books, and open-access knowledge.</p>
+        <button type="button" id="scrollToAuthBtn" class="btn btn-accent">Sign In &amp; Enter Portal &rarr;</button>
+      </div>
+    </section>
+
+    <!-- Separate Full-Screen Authentication & Purpose Page -->
+    <section id="authSection" class="auth-section hidden">
+      <form id="authGateForm" class="auth-glass-card">
+        <div class="auth-inner">
+        <div class="auth-header">
+          <canvas id="authLogoCanvas" class="brand-logo" width="54" height="54" aria-hidden="true"></canvas>
+          <div style="flex:1;">
+            <h2>Sign In or Create Account</h2>
+            <p class="muted small">Sign in with your account and tell us why you're visiting today.</p>
+          </div>
+          <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+            <button type="button" id="backToLandingBtn" class="btn btn-outline btn-sm">&larr; Back</button>
+            <button type="button" id="modeLoginBtn" class="btn btn-primary btn-sm">Sign In</button>
+            <button type="button" id="modeRegisterBtn" class="btn btn-outline btn-sm">Create Account</button>
+          </div>
+        </div>
+
+        <div class="auth-fields" style="margin-top:0.4rem;">
+          <input id="authEmailInput" name="email" type="email" placeholder="Email (e.g., aarav@govtschool.edu.in)" required />
+          <input id="authPasswordInput" name="password" type="password" placeholder="Password" required />
+        </div>
+
+        <div id="registerOnlyFields" class="hidden">
+          <label class="auth-label">1. Register as Role</label>
+          <div class="role-grid">
+            <label class="role-option">
+              <input type="radio" name="role" value="student" checked />
+              <span><strong>Student</strong><small>Scholarships, Books &amp; E-Library</small></span>
+            </label>
+            <label class="role-option">
+              <input type="radio" name="role" value="teacher" />
+              <span><strong>Teacher / Mentor</strong><small>Guide Students &amp; Post Notices</small></span>
+            </label>
+            <label class="role-option">
+              <input type="radio" name="role" value="librarian" />
+              <span><strong>Librarian / Admin</strong><small>QR Desk, Stock &amp; SQL Analytics</small></span>
+            </label>
+          </div>
+
+          <div class="auth-fields">
+            <input id="authNameInput" name="full_name" type="text" placeholder="Full Name" />
+            <input id="authUsnInput" name="usn" type="text" placeholder="Student ID / USN (e.g., GS26CLS1001)" />
+            <input id="authPinInput" name="librarian_pin" type="password" class="hidden" placeholder="Librarian Registration PIN (LIB2026)" />
+          </div>
+        </div>
+
+        <label class="auth-label">Why are you visiting today?</label>
+        <div class="purpose-grid">
+          <label class="purpose-option">
+            <input type="radio" name="purpose" value="scholarships" checked />
+            <span>Explore Scholarships &amp; Govt Schemes</span>
+          </label>
+          <label class="purpose-option">
+            <input type="radio" name="purpose" value="books" />
+            <span>Search / Borrow Main Library Books</span>
+          </label>
+          <label class="purpose-option">
+            <input type="radio" name="purpose" value="elibrary" />
+            <span>Read Free E-Books &amp; Research PDFs</span>
+          </label>
+          <label class="purpose-option">
+            <input type="radio" name="purpose" value="analytics" />
+            <span>Manage QR Circulation &amp; Analytics</span>
+          </label>
+        </div>
+
+        <div class="auth-fields" style="grid-template-columns:1fr;">
+          <input id="authNoteInput" name="custom_note" type="text" placeholder="Anything specific you're looking for? (optional)" />
+        </div>
+
+        <div id="authErrorBox" class="scan-result error hidden"></div>
+
+        <div class="auth-actions">
+          <button id="authSubmitBtn" type="submit" class="btn btn-primary" style="flex:1;">Sign In &amp; Enter Portal &rarr;</button>
+        </div>
+
+        <div class="quick-tokens" style="margin-top:0.75rem;">
+          <span class="small muted">Demo Accounts:</span>
+          <button type="button" class="chip-btn" data-demo-email="aarav@govtschool.edu.in" data-demo-pass="student123">Student (Aarav)</button>
+          <button type="button" class="chip-btn" data-demo-email="teacher@govtschool.edu.in" data-demo-pass="teacher123">Teacher</button>
+          <button type="button" class="chip-btn" data-demo-email="librarian@govtschool.edu.in" data-demo-pass="admin123">Librarian</button>
+        </div>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN PORTAL (Revealed after Role & Purpose Sign-In)                   -->
+  <!-- ===================================================================== -->
+  <div id="portalShell" class="hidden">
+  <header id="mainTopbar" class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <canvas id="navLogoCanvas" class="brand-logo" width="48" height="48" aria-label="VidyaSetu Logo"></canvas>
+        <div>
+          <h1>VidyaSetu</h1>
+          <p>Govt School Student Awareness &amp; Connected Main E-Library</p>
+        </div>
+      </div>
+
+      <div class="status-group">
+        <span id="userRolePill" class="pill pill-accent">Visitor</span>
+        <span id="dbStatusPill" class="pill pill-neutral" title="Database connection status">Connecting...</span>
+        <span id="apiKeysPill" class="pill pill-neutral" title="External API key status">Checking APIs...</span>
+        <button id="switchRoleBtn" type="button" class="btn btn-outline btn-sm" style="padding:0.25rem 0.65rem;">Switch Role</button>
+      </div>
+    </div>
+
+    <!-- Global Search Connecting Awareness, Main Library & E-Library -->
+    <div class="container global-search-wrap">
+      <form id="globalSearchForm" class="global-search-form" autocomplete="off">
+        <div class="search-input-shell">
+          <input
+            id="globalSearchInput"
+            type="search"
+            placeholder="Search books, authors (Elmasri), Class 8 / Class 10, Karnataka Board, year, ISBN, or scholarships... (Press /)"
+            aria-label="Global portal search"
+          />
+          <button id="globalClearBtn" type="button" class="search-clear-btn hidden" aria-label="Clear search">&times;</button>
+          <kbd class="search-kbd" aria-hidden="true">/</kbd>
+          <div id="globalSearchDropdown" class="search-dropdown hidden" role="listbox"></div>
+        </div>
+        <button type="submit" class="btn btn-accent">Search All Portals</button>
+      </form>
+      <div id="globalSearchBanner" class="global-search-banner hidden"></div>
+    </div>
+
+    <nav class="container tabs" aria-label="Portal Navigation">
+      <button class="tab-btn active" data-tab="awareness">1. Student Awareness Hub</button>
+      <button class="tab-btn" data-tab="library">2. Main Library &amp; QR Desk</button>
+      <button class="tab-btn" data-tab="elibrary">3. Open-Access E-Library</button>
+      <button class="tab-btn" data-tab="analytics">4. Dashboard &amp; SQL Analytics</button>
+    </nav>
+  </header>
+
+  <main class="container main-content">
+    <!-- Config Alert Banner when running in local SQLite demo or missing schema -->
+    <div id="setupBanner" class="alert-banner hidden"></div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: GOVT SCHOOL STUDENTS AWARENESS HUB                             -->
+    <!-- ===================================================================== -->
+    <section id="tab-awareness" class="tab-panel active">
+      <div class="hero-card">
+        <div class="hero-text">
+          <span class="eyebrow">Government School Student Empowerment Portal</span>
+          <h2>Scholarships, Free Learning Portals, STEM Grants &amp; Digital Safety</h2>
+          <p>
+            Discover verified government schemes, free NCERT/DIKSHA digital classrooms, science
+            innovation awards, and connect directly with our physical Main Library and E-Library.
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" data-jump-tab="library">Browse Main Library Books</button>
+            <button class="btn btn-outline" data-jump-tab="elibrary">Explore Free E-Library</button>
+          </div>
+        </div>
+        <div class="hero-quick-links">
+          <h3>Verified National &amp; State Portals</h3>
+          <a href="https://ktbs.kar.nic.in/" target="_blank" rel="noopener">KTBS Karnataka Textbooks &rarr;</a>
+          <a href="https://scholarships.gov.in/" target="_blank" rel="noopener">National Scholarship Portal (NSP) &rarr;</a>
+          <a href="https://diksha.gov.in/" target="_blank" rel="noopener">DIKSHA NCERT QR Textbooks &rarr;</a>
+          <a href="https://epathshala.nic.in/" target="_blank" rel="noopener">NCERT ePathshala Free PDFs &rarr;</a>
+          <a href="https://ndl.iitkgp.ac.in/ch_search" target="_blank" rel="noopener">National Digital Library (NDLI) &rarr;</a>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input id="awarenessSearchInput" type="search" placeholder="Search scholarships, eligibility, INSPIRE, cyber safety..." />
+        <select id="awarenessCategoryFilter" aria-label="Filter by category">
+          <option value="">All Categories</option>
+          <option value="scholarship">Scholarships &amp; Aid</option>
+          <option value="e_learning">Free E-Learning</option>
+          <option value="stem_innovation">STEM &amp; Innovation</option>
+          <option value="digital_safety">Digital &amp; Cyber Safety</option>
+          <option value="career_exam">Career &amp; Exam Prep</option>
+        </select>
+        <select id="awarenessProgrammeFilter" aria-label="Filter by class or programme">
+          <option value="">All Classes / Streams</option>
+        </select>
+        <button id="awarenessSearchBtn" class="btn btn-primary">Filter</button>
+      </div>
+
+      <div id="awarenessGrid" class="card-grid"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: MAIN LIBRARY CATALOG & QR CIRCULATION DESK                     -->
+    <!-- ===================================================================== -->
+    <section id="tab-library" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Main Library Catalog &amp; QR Check-Out / Return Desk</h2>
+          <p class="muted">
+            Search physical school &amp; academic books in <code>v_available_books</code>, enrich misses
+            via Open Library, print QR labels, and check books in/out using webcam or PNG QR files.
+          </p>
+        </div>
+      </div>
+
+      <div class="two-col-layout" id="libraryLayoutGrid">
+        <!-- Left: Search & Catalog -->
+        <div class="panel-box">
+          <div class="toolbar" style="margin-bottom:0.5rem;">
+            <input id="bookSearchInput" type="search" placeholder="Search by book title, author, class (Class 10), publisher (NCERT), year (2023), ISBN, or QR token..." />
+            <select id="bookProgrammeFilter" aria-label="Filter by class or branch">
+              <option value="">All Classes / Branches</option>
+            </select>
+            <button id="bookSearchBtn" type="button" class="btn btn-primary">Search Library</button>
+          </div>
+          <div class="quick-tokens" style="margin-top:0;margin-bottom:0.6rem;">
+            <span class="small muted">Try:</span>
+            <button type="button" class="chip-btn" data-book-query="Karnataka">Karnataka Board</button>
+            <button type="button" class="chip-btn" data-book-query="Class 8">Class 8</button>
+            <button type="button" class="chip-btn" data-book-query="Class 10">Class 10</button>
+            <button type="button" class="chip-btn" data-book-query="Elmasri">Author: Elmasri</button>
+            <button type="button" class="chip-btn" data-book-query="NCERT 2023">NCERT 2023</button>
+            <button type="button" class="chip-btn" data-book-query="MIT Press">MIT Press</button>
+            <button type="button" class="chip-btn" data-book-query="">Show All Shelf Books</button>
+          </div>
+          <div id="bookDetectedFilters" class="quick-tokens hidden" style="margin-top:0;margin-bottom:0.8rem;"></div>
+
+          <div id="physicalBooksSection" style="margin-bottom:1.1rem;">
+            <h3>Main Library &amp; School Textbooks (<span id="physicalCount">0</span>)</h3>
+            <div id="physicalBooksList" class="stack-list"></div>
+          </div>
+
+          <div id="openLibrarySection" class="sub-section hidden">
+            <h3>More Books from the Web (Open Library &amp; Google Books)</h3>
+            <div id="openLibraryList" class="stack-list"></div>
+          </div>
+        </div>
+
+        <!-- Right: QR Check-Out / Return Desk (Librarian Only) -->
+        <aside id="qrDeskBox" class="panel-box qr-desk-box">
+          <h3>QR Circulation Desk</h3>
+          <p class="muted small">
+            Triggers atomic stock sync (<code>fn_sync_copy_stock</code>): scanning an unreturned loan checks it in; scanning an available copy checks it out.
+          </p>
+
+          <div class="form-group">
+            <label for="scanUsnSelect">Select Student (ID / USN)</label>
+            <select id="scanUsnSelect"></select>
+          </div>
+          <div class="form-group">
+            <label for="scanUsnInput">Or Enter Student ID / USN</label>
+            <input id="scanUsnInput" type="text" placeholder="e.g., GS26CLS1001" />
+          </div>
+
+          <div class="qr-methods">
+            <div class="qr-actions-row">
+              <button id="startCameraBtn" type="button" class="btn btn-primary btn-sm">Start Webcam Scan</button>
+              <button id="stopCameraBtn" type="button" class="btn btn-outline btn-sm hidden">Stop Camera</button>
+              <label class="btn btn-accent btn-sm file-btn">
+                Scan QR Image File (PNG/JPG)
+                <input id="qrFileInput" type="file" accept="image/*" hidden />
+              </label>
+            </div>
+            <div id="qrReaderBox" class="qr-reader-box hidden"></div>
+          </div>
+
+          <form id="manualScanForm" class="form-inline-stack">
+            <label for="scanTokenInput">QR Code Token</label>
+            <div class="inline-row">
+              <input id="scanTokenInput" type="text" placeholder="e.g., CLS10-SCI-001 or CSE-DBMS-001" required />
+              <button type="submit" class="btn btn-primary">Submit Scan</button>
+            </div>
+          </form>
+
+          <div id="scanResultBox" class="scan-result hidden"></div>
+
+          <div class="quick-tokens">
+            <span class="small muted">Quick Demo Tokens:</span>
+            <button type="button" class="chip-btn" data-token="CLS10-SCI-001">CLS10-SCI-001</button>
+            <button type="button" class="chip-btn" data-token="CSE-DBMS-001">CSE-DBMS-001</button>
+            <button type="button" class="chip-btn" data-token="CSE-ALGO-001">CSE-ALGO-001</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: CACHE-FIRST OPEN-ACCESS E-LIBRARY                              -->
+    <!-- ===================================================================== -->
+    <section id="tab-elibrary" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Federated Open-Access E-Library</h2>
+          <p class="muted">
+            Cache-first lookup in <code>digital_resources</code> across OpenAlex (with inverted abstract
+            reconstruction), DOAB peer-reviewed textbooks, Gutendex public-domain classics, plus DIKSHA, NCERT, NDLI &amp; SWAYAM/NPTEL.
+          </p>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <input id="resourceSearchInput" type="search" placeholder="Search science, algebra, python, database, classics..." />
+        <select id="resourceSourceFilter" aria-label="Filter by source">
+          <option value="">All Sources</option>
+          <option value="diksha">DIKSHA</option>
+          <option value="ncert">NCERT ePathshala</option>
+          <option value="nptel">NPTEL / SWAYAM</option>
+          <option value="ndli">NDLI</option>
+          <option value="openalex">OpenAlex Papers</option>
+          <option value="doab">DOAB Textbooks</option>
+          <option value="gutendex">Gutendex Ebooks</option>
+        </select>
+        <label class="checkbox-label">
+          <input id="resourceRefreshCheck" type="checkbox" />
+          Fetch Live APIs
+        </label>
+        <button id="resourceSearchBtn" class="btn btn-primary">Search E-Library</button>
+      </div>
+
+      <div id="indianPortalStrip" class="portal-strip"></div>
+      <div id="externalFetchStatus" class="status-strip hidden"></div>
+      <div id="resourcesGrid" class="card-grid"></div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: LIBRARY MANAGEMENT & SQL ANALYTICS DASHBOARD                   -->
+    <!-- ===================================================================== -->
+    <section id="tab-analytics" class="tab-panel">
+      <div class="section-header">
+        <div>
+          <h2>Main Library Management &amp; SQL Analytics</h2>
+          <p class="muted">
+            Live relational metrics from <code>v_branch_inventory</code>, <code>v_overdue_loans</code>,
+            and <code>GROUP BY / HAVING</code> borrower queries, plus record creation forms.
+          </p>
+        </div>
+        <button id="refreshAnalyticsBtn" class="btn btn-outline">Refresh Dashboard</button>
+      </div>
+
+      <div id="kpiGrid" class="kpi-grid"></div>
+
+      <div class="two-col-equal">
+        <div class="panel-box">
+          <h3>Class / Branch Inventory (SQL View: <code>v_branch_inventory</code>)</h3>
+          <div class="table-wrap">
+            <table id="branchInventoryTable">
+              <thead>
+                <tr>
+                  <th>Code</th>
+                  <th>Class / Stream</th>
+                  <th>Titles</th>
+                  <th>Available / Total</th>
+                  <th>Out</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel-box">
+          <div class="panel-head-inline">
+            <h3>Frequent Borrowers (<code>GROUP BY / HAVING</code>)</h3>
+            <label class="small">
+              Min Loans:
+              <input id="minLoansInput" type="number" min="1" max="20" value="1" class="mini-num" />
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table id="heavyBorrowersTable">
+              <thead>
+                <tr>
+                  <th>Student ID</th>
+                  <th>Name</th>
+                  <th>Class</th>
+                  <th>Total</th>
+                  <th>Active</th>
+                  <th>Overdue</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-box mt-gap">
+        <div class="panel-head-inline">
+          <h3>Active &amp; Overdue Lending Ledger (<code>v_overdue_loans</code>)</h3>
+          <div class="inline-row">
+            <label class="checkbox-label">
+              <input id="activeLoansOnlyCheck" type="checkbox" checked />
+              Active only
+            </label>
+            <label class="checkbox-label">
+              <input id="overdueOnlyCheck" type="checkbox" />
+              Overdue only
+            </label>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table id="loansTable">
+            <thead>
+              <tr>
+                <th>QR Token</th>
+                <th>Book Title</th>
+                <th>Student</th>
+                <th>Due Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Admin Create Forms -->
+      <div class="three-col-forms mt-gap">
+        <form id="addStudentForm" class="panel-box form-card">
+          <h3>Register Student</h3>
+          <input name="usn" placeholder="Student ID / USN (e.g., GS26CLS1005)" required />
+          <input name="full_name" placeholder="Full Name" required />
+          <input name="email" type="email" placeholder="Email Address" required />
+          <select name="programme_code" id="studentFormProgramme" required></select>
+          <input name="semester" type="number" min="1" max="12" value="1" placeholder="Term / Semester" required />
+          <button type="submit" class="btn btn-primary">Add Student</button>
+        </form>
+
+        <form id="addBookCopyForm" class="panel-box form-card">
+          <h3>Add Book &amp; Physical Copies</h3>
+          <input name="title" placeholder="Book Title" required />
+          <input name="authors" placeholder="Authors (comma-separated)" required />
+          <input name="isbn_13" placeholder="ISBN-13 (optional)" />
+          <input name="publisher_name" placeholder="Publisher (e.g., NCERT)" value="NCERT" required />
+          <select name="programme_code" id="bookFormProgramme" required></select>
+          <div class="inline-row">
+            <input name="total_copies" type="number" min="1" max="200" value="5" placeholder="Copies" required />
+            <input name="qr_code_token" placeholder="QR Token (auto if blank)" />
+          </div>
+          <button type="submit" class="btn btn-primary">Save to Main Library</button>
+        </form>
+
+        <form id="addAwarenessForm" class="panel-box form-card">
+          <h3>Post Awareness Notice</h3>
+          <input name="title" placeholder="Scheme or Awareness Title" required />
+          <select name="category" required>
+            <option value="scholarship">Scholarship</option>
+            <option value="e_learning">Free E-Learning</option>
+            <option value="stem_innovation">STEM &amp; Innovation</option>
+            <option value="digital_safety">Digital Safety</option>
+            <option value="career_exam">Career &amp; Exam Prep</option>
+          </select>
+          <select name="programme_code" id="awarenessFormProgramme">
+            <option value="">All Classes</option>
+          </select>
+          <textarea name="summary" rows="2" placeholder="Brief summary..." required></textarea>
+          <input name="eligibility" placeholder="Eligibility criteria" required />
+          <input name="benefits" placeholder="Key benefits" required />
+          <input name="action_steps" placeholder="How to apply / steps" required />
+          <input name="official_url" type="url" placeholder="https://official-portal.gov.in" required />
+          <button type="submit" class="btn btn-accent">Publish Awareness Guide</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Overlay -->
+  <div id="modalOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <button id="modalCloseBtn" class="modal-close" aria-label="Close modal">&times;</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastBox" class="toast-box" aria-live="polite"></div>
+  </div><!-- /#portalShell -->
+
+  <script type="module" src="/js/app.js?v=20261226"></script>
+</body>
+</html>
